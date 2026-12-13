@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ mode|title }}{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-aside"><div class="eyebrow">WELCOME TO SMARTPARK</div><h1>{{ "Your parking journey starts here." if mode=="register" else "Good to see you again." }}</h1><p>One place to reserve, monitor and manage parking spaces.</p><div class="auth-stat"><b>24</b><span>Demo parking spaces<br>across two floors</span></div></div>
+<div class="auth-card"><h2>{{ "Create account" if mode=="register" else "Sign in" }}</h2><p class="muted">{{ "Register to reserve your parking space." if mode=="register" else "Enter your credentials to continue." }}</p>
+<form method="post">
+{% if mode=="register" %}<label>Full name</label><input name="name" placeholder="Your name" required maxlength="80">{% endif %}
+<label>Email address</label><input type="email" name="email" placeholder="you@example.com" required>
+<label>Password</label><input type="password" name="password" placeholder="At least 8 characters" required minlength="8">
+<button class="btn primary full" type="submit">{{ "Create account" if mode=="register" else "Sign in securely" }}</button>
+</form>
+<p class="switch-auth">{% if mode=="register" %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New to SmartPark? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+</div></div>
+{% endblock %}

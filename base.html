@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SmartPark{% endblock %} | Smart Parking</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">P</span> SmartPark</a>
+  <nav>
+    {% if current_user %}
+      {% if current_role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">Admin Console</a>{% else %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %}
+      <span class="user-chip">{{ current_user }}</span><a class="nav-logout" href="{{ url_for('logout') }}">Sign out</a>
+    {% else %}<a href="{{ url_for('login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('register') }}">Get started</a>{% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>© 2026 SmartPark · Smart Parking Management System · Academic / Company Mini Project</footer>
+{% block scripts %}{% endblock %}
+</body></html>

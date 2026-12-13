@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">CUSTOMER PORTAL</div><h1>Find your parking space</h1><p class="muted">Choose an available slot and reserve it for your vehicle.</p></div><span class="live-pill">● LIVE UPDATES</span></div>
+<div class="stats-grid">
+<div class="stat-card"><span>Total spaces</span><b>{{ counts.get('Available',0)+counts.get('Reserved',0)+counts.get('Occupied',0)+counts.get('Maintenance',0) }}</b><small>Across all floors</small></div>
+<div class="stat-card"><span>Available</span><b class="green-text" id="availableCount">{{ counts.get('Available',0) }}</b><small>Ready to reserve</small></div>
+<div class="stat-card"><span>Reserved</span><b class="blue-text" id="reservedCount">{{ counts.get('Reserved',0) }}</b><small>Booking confirmed</small></div>
+<div class="stat-card"><span>Occupied</span><b class="red-text" id="occupiedCount">{{ counts.get('Occupied',0) }}</b><small>Currently parked</small></div>
+</div>
+<section class="section-block"><div class="section-title"><div><h2>Parking map</h2><p class="muted">Select any green slot to make a booking.</p></div><div class="legend"><span><i class="green"></i> Available</span><span><i class="blue"></i> Reserved</span><span><i class="red"></i> Occupied</span><span><i class="gray"></i> Maintenance</span></div></div>
+{% for zone in ['Ground Floor','First Floor'] %}
+<div class="floor-card"><h3>{{ zone }}</h3><div class="slot-grid">
+{% for slot in slots if slot.zone == zone %}
+<div class="slot-card {{ slot.status|lower }}" data-slot-id="{{ slot.id }}" data-status="{{ slot.status }}">
+<div class="slot-top"><span>{{ slot.slot_code }}</span><span class="slot-indicator"></span></div>
+<div class="slot-symbol">P</div><small>{{ slot.status }}</small>
+{% if slot.status == 'Available' %}
+<button class="small-book" onclick="openBooking({{ slot.id }},'{{ slot.slot_code }}')">Book slot</button>
+{% else %}<span class="slot-disabled">{{ slot.status }}</span>{% endif %}
+</div>
+{% endfor %}
+</div></div>{% endfor %}
+</section>
+<section class="section-block"><div class="section-title"><div><h2>My active bookings</h2><p class="muted">Your upcoming and current parking sessions.</p></div></div>
+{% if active %}<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Slot</th><th>Vehicle</th><th>Start time</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for b in active %}<tr><td class="mono">{{ b.booking_ref }}</td><td><b>{{ b.slot_code }}</b><small>{{ b.zone }}</small></td><td>{{ b.vehicle_number }}</td><td>{{ b.start_time[:16].replace('T',' ') }}</td><td><span class="status {{ b.status|lower }}">{{ b.status }}</span></td><td>{% if b.status=='Booked' %}<form method="post" action="{{ url_for('cancel',booking_id=b.id) }}"><button class="text-button danger-text">Cancel</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"> <b>No active bookings yet</b><p>Choose an available slot above to create your first booking.</p></div>{% endif %}
+</section>
+<div class="modal-backdrop" id="bookingModal"><div class="modal"><button class="modal-close" onclick="closeBooking()">×</button><div class="eyebrow">RESERVE YOUR SPACE</div><h2>Book <span id="selectedSlot"></span></h2><p class="muted">Enter your vehicle details to confirm the reservation.</p><form method="post" id="bookingForm"><label>Vehicle registration number</label><input name="vehicle_number" placeholder="TN 00 AB 1234" required minlength="4" maxlength="20"><label>Vehicle type</label><select name="vehicle_type"><option>Car</option><option>Bike</option><option>SUV</option><option>Electric Vehicle</option></select><div class="fee-note">Demo rate: ₹30 per hour, billed at checkout.</div><button class="btn primary full">Confirm booking</button></form></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='dashboard.js') }}"></script>{% endblock %}

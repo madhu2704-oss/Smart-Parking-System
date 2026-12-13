@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Admin Console{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SYSTEM ADMINISTRATION</div><h1>Operations overview</h1><p class="muted">Monitor parking activity and manage your facility.</p></div><span class="admin-pill">ADMIN ACCESS</span></div>
+<div class="stats-grid admin-stats">
+<div class="stat-card"><span>Total spaces</span><b>{{ stats.total }}</b><small>Configured slots</small></div><div class="stat-card"><span>Available</span><b class="green-text">{{ stats.available }}</b><small>Ready for booking</small></div><div class="stat-card"><span>Occupied / Reserved</span><b>{{ stats.occupied }} / {{ stats.reserved }}</b><small>Live facility status</small></div><div class="stat-card"><span>Revenue</span><b>₹{{ "%.2f"|format(stats.revenue) }}</b><small>Completed sessions</small></div>
+</div>
+<div class="admin-grid">
+<section class="section-block"><div class="section-title"><div><h2>Booking operations</h2><p class="muted">Check vehicles in and out.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Reference / User</th><th>Slot</th><th>Vehicle</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for b in bookings %}<tr><td><b class="mono">{{ b.booking_ref }}</b><small>{{ b.name }}</small></td><td>{{ b.slot_code }}</td><td>{{ b.vehicle_number }}</td><td><span class="status {{ b.status|lower }}">{{ b.status }}</span></td><td>
+{% if b.status=='Booked' %}<form method="post" action="{{ url_for('checkin',booking_id=b.id) }}"><button class="small-action">Check in</button></form>
+{% elif b.status=='Parked' %}<form method="post" action="{{ url_for('checkout',booking_id=b.id) }}"><button class="small-action checkout">Check out</button></form>
+{% elif b.status=='Completed' %}₹{{ "%.2f"|format(b.amount) }}{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No bookings recorded.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="section-block"><div class="section-title"><div><h2>Slot controls</h2><p class="muted">Override a slot status for demo/testing.</p></div></div>
+<div class="slot-control-list">{% for s in slots %}<div class="slot-control"><div><b>{{ s.slot_code }}</b><small>{{ s.zone }}</small></div><form method="post" action="{{ url_for('update_slot',slot_id=s.id) }}"><select name="status" onchange="this.form.submit()"><option selected>{{ s.status }}</option>{% for st in ['Available','Reserved','Occupied','Maintenance'] if st != s.status %}<option>{{ st }}</option>{% endfor %}</select></form></div>{% endfor %}</div></section>
+</div>
+<section class="section-block"><div class="section-title"><div><h2>Facility utilization</h2><p class="muted">Current slot distribution.</p></div></div><div class="chart-card"><canvas id="occupancyChart" data-available="{{ stats.available }}" data-occupied="{{ stats.occupied }}" data-reserved="{{ stats.reserved }}"></canvas></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='admin.js') }}"></script>{% endblock %}

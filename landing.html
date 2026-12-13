@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow">SMART MOBILITY · PARKING MADE SIMPLE</div>
+  <h1>Parking, <span>without the hassle.</span></h1>
+  <p>Find available spaces, reserve your slot and manage every parking visit from one simple dashboard.</p>
+  <div class="hero-actions"><a class="btn primary" href="{{ url_for('register') }}">Create free account →</a><a class="btn secondary" href="{{ url_for('login') }}">Sign in</a></div>
+  <div class="hero-proof"><span>● Live slot status</span><span>● Easy reservations</span><span>● Transparent billing</span></div>
+ </div>
+ <div class="hero-panel"><div class="panel-top"><span>LIVE PARKING OVERVIEW</span><span class="live-dot">● LIVE DEMO</span></div>
+  <div class="parking-visual"><div class="lane-label">GROUND FLOOR</div>
+   {% for n in range(1,7) %}<div class="mini-slot {% if n in [2,5] %}taken{% else %}free{% endif %}"><span>{{ "G-%02d"|format(n) }}</span><b>{% if n in [2,5] %}P{% else %}✓{% endif %}</b></div>{% endfor %}
+  </div><div class="visual-legend"><span><i class="green"></i> Available</span><span><i class="red"></i> Occupied</span></div>
+ </div>
+</section>
+<section class="feature-grid">
+ <article><div class="feature-icon">◉</div><h3>Live availability</h3><p>See parking slot status updated automatically.</p></article>
+ <article><div class="feature-icon">▣</div><h3>Quick booking</h3><p>Reserve a suitable space with your vehicle details.</p></article>
+ <article><div class="feature-icon">⌁</div><h3>Admin control</h3><p>Manage slots, vehicle entry, exit and revenue.</p></article>
+</section>
+{% endblock %}
